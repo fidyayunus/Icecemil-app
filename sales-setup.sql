@@ -28,3 +28,11 @@ with check (true);
 
 grant select, insert, update, delete on public.sales_records to anon, authenticated;
 grant usage, select on sequence public.sales_records_id_seq to anon, authenticated;
+
+-- Mengelompokkan beberapa varian dalam satu transaksi/pembayaran.
+-- Kolom nullable menjaga kompatibilitas dengan catatan lama.
+alter table public.sales_records
+  add column if not exists transaction_id uuid;
+
+create index if not exists sales_records_transaction_id_idx
+  on public.sales_records (transaction_id);
